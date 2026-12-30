@@ -1,56 +1,84 @@
-# Welcome to your Expo app 👋
+# Engineering Tracker 📘
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+### Your Future, Your Path.
 
-## Get started
+Engineering Tracker is an Android application developed using React Native and Expo. It helps users explore different engineering branches and understand their subjects, eligibility, required skills, and career opportunities.
 
-1. Install dependencies
+## 📱 Application Download
 
-   ```bash
-   npm install
-   ```
+**Download the Android APK:**
 
-2. Start the app
+[Click here to Download Engineering Tracker APK](https://expo.dev/accounts/lipika2009s-team/projects/EngineeringTracker/builds/1015ea88-ab95-4755-9c64-e3db94780bec)
 
-   ```bash
-   npx expo start
-   ```
+## ✨ Features
 
-In the output, you'll find options to open the app in a
+- User login with name and mobile number.
+- Explore different engineering branches.
+- View detailed information about each branch.
+- Search engineering branches by name or code.
+- Add custom engineering branches.
+- Edit existing branch information.
+- Delete custom branches.
+- Save login details and custom branches using AsyncStorage.
+- Dark-themed user interface.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🛠️ Technologies Used
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- React Native
+- Expo
+- TypeScript
+- JavaScript
+- AsyncStorage
+- Android APK
 
-## Get a fresh project
+## 🏗️ Engineering Branches
 
-When you're ready, run:
+The application includes information about:
+
+1. Computer Science and Engineering (CSE)
+2. Information Technology (IT)
+3. Electronics and Communication Engineering (ECE)
+4. Mechanical Engineering (ME)
+5. Electrical Engineering (EE)
+6. Civil Engineering (CE)
+
+## 🚀 Run the Project Locally
+
+**1. Clone the repository**
 
 ```bash
-npm run reset-project
+git clone https://github.com/sanjaypinki4483-prog/Engineering-Tracker.git
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+**2. Open the project folder**
 
-### Other setup steps
+```bash
+cd Engineering-Tracker
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+**3. Install dependencies**
 
-## Learn more
+```bash
+npm install
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+**4. Start the application**
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start
+```
 
-## Join the community
+## 📂 GitHub Repository
 
-Join our community of developers creating universal apps.
+[Engineering Tracker – GitHub Repository](https://github.com/sanjaypinki4483-prog/Engineering-Tracker)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 👩‍💻 Project Information
+
+**Project Name:** Engineering Tracker  
+**Platform:** Android  
+**Framework:** React Native with Expo  
+**Language:** TypeScript
+
+---
+
+*Engineering Tracker – Your Future, Your Path.*
