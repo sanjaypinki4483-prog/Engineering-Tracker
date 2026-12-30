@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
 import {
   Alert,
   SafeAreaView,
@@ -11,11 +12,21 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-
-const trades = [
+type Trade = {
+  id: string;
+  code: string;
+  name: string;
+  icon: string;
+  intro: string;
+  why: string[];
+  eligibility: string[];
+  subjects: string[];
+  skills: string[];
+};
+const trades: Trade[] = [
   {
     id: "cse",
-    code: "CSDE",
+    code: "CSE",
     name: "Computer Science & Engineering",
     icon: "💻",
     intro: "Learn how computers, software and programming solve real-world problems.",
@@ -230,21 +241,67 @@ const trades = [
 
 export default function Index() {
  const [page, setPage] = useState("login");
+ const [isLoaded, setIsLoaded] = useState(false);
 const [userName, setUserName] = useState("");
 const [mobile, setMobile] = useState("");
-const [selected, setSelected] = useState(null);
+const [selected, setSelected] = useState<Trade | null>(null);
 
 // CRUD OPERATIONS
-const [tradeList, setTradeList] = useState(trades);
+const [tradeList, setTradeList] = useState<Trade[]>(trades);
 const [searchText, setSearchText] = useState("");
 const [showForm, setShowForm] = useState(false);
-const [editingId, setEditingId] = useState(null);
+const [editingId, setEditingId] = useState<string | null>(null);
 
 const [formCode, setFormCode] = useState("");
 const [formName, setFormName] = useState("");
 const [formIntro, setFormIntro] = useState("");
+// LOAD SAVED DATA
+useEffect(() => {
+  const loadData = async () => {
+    try {
+      const savedTrades = await AsyncStorage.getItem("savedTrades");
+      const savedLogin = await AsyncStorage.getItem("savedLogin");
 
-  const renderList = (items) =>
+      if (savedTrades) {
+        setTradeList(JSON.parse(savedTrades));
+      }
+
+      if (savedLogin) {
+        const loginData = JSON.parse(savedLogin);
+
+        setUserName(loginData.userName);
+        setMobile(loginData.mobile);
+        setPage("welcome");
+      }
+    } catch (error) {
+      console.log("Loading error:", error);
+    } finally {
+      setIsLoaded(true);
+    }
+  };
+
+  loadData();
+}, []);
+
+// SAVE BRANCH RECORDS
+useEffect(() => {
+  if (!isLoaded) return;
+
+  const saveData = async () => {
+    try {
+      await AsyncStorage.setItem(
+        "savedTrades",
+        JSON.stringify(tradeList)
+      );
+    } catch (error) {
+      console.log("Saving error:", error);
+    }
+  };
+
+  saveData();
+}, [tradeList, isLoaded]);
+
+  const renderList = (items: string[]) =>
   items.map((item, index) => (
     <View style={styles.bulletRow} key={index}>
       <Text style={styles.bullet}>•</Text>
@@ -268,7 +325,7 @@ const openAddForm = () => {
 };
 
 // OPEN UPDATE FORM
-const openEditForm = (trade) => {
+const openEditForm = (trade: Trade) => {
   setEditingId(trade.id);
   setFormCode(trade.code);
   setFormName(trade.name);
@@ -331,7 +388,7 @@ const saveTrade = () => {
 };
 
 // DELETE OPERATION
-const deleteTrade = (id, name) => {
+const deleteTrade = (id: string, name: string) => {
   Alert.alert(
     "Delete Branch",
     `Are you sure you want to delete ${name}?`,
@@ -358,38 +415,32 @@ const deleteTrade = (id, name) => {
   );
 };
 
-  const buttonStyle = {
-    backgroundColor: "#1688E8",
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 22,
-  };
-
-  const buttonTextStyle = {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "800",
-  };
-
+  
+  if (!isLoaded) {
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#080F20"
-      />
+      <Text style={{ color: "#FFFFFF", textAlign: "center", marginTop: 50 }}>
+        Loading your data...
+      </Text>
+    </SafeAreaView>
+  );
+}
 
-      {/* COMMON HEADER */}
-      <View style={styles.header}>
-        <Text style={styles.logo}>
-          ENGINEERING{" "}
-          <Text style={styles.logoBlue}>TRACKER</Text>
-        </Text>
+ return (
+  <SafeAreaView style={styles.safe}>
+    <StatusBar barStyle="light-content" />
 
-        <Text style={styles.tagline}>
-          YOUR FUTURE, YOUR PATH.
-        </Text>
-      </View>
+    {/* COMMON HEADER */}
+    <View style={styles.header}>
+      <Text style={styles.logo}>
+        ENGINEERING{" "}
+        <Text style={styles.logoBlue}>TRACKER</Text>
+      </Text>
+
+      <Text style={styles.tagline}>
+        YOUR FUTURE, YOUR PATH.
+      </Text>
+    </View>
 
       {/* PAGE 1 - LOGIN */}
       {page === "login" && (
@@ -466,17 +517,37 @@ const deleteTrade = (id, name) => {
           />
 
           <TouchableOpacity
-            style={buttonStyle}
-            onPress={() => {
-              if (!userName.trim() || mobile.length !== 10) {
-                alert("Please enter your name and a valid 10-digit mobile number.");
-                return;
-              }
+           style={[styles.buttonStyle, { marginTop: 12 }]}
+            onPress={async () => {
+  if (!userName.trim() || mobile.length !== 10) {
+    Alert.alert(
+      "Invalid Details",
+      "Please enter your name and a valid 10-digit mobile number."
+    );
+    return;
+  }
 
-              setPage("welcome");
-            }}
+  try {
+    await AsyncStorage.setItem(
+      "savedLogin",
+      JSON.stringify({
+        userName: userName.trim(),
+        mobile: mobile,
+      })
+    );
+
+    setUserName(userName.trim());
+    setPage("welcome");
+
+  } catch (error) {
+    Alert.alert(
+      "Error",
+      "Could not save login details."
+    );
+  }
+}}
           >
-            <Text style={buttonTextStyle}>
+            <Text style={styles.buttonTextStyle}>
               LOGIN & CONTINUE →
             </Text>
           </TouchableOpacity>
@@ -526,10 +597,10 @@ const deleteTrade = (id, name) => {
           </View>
 
           <TouchableOpacity
-            style={buttonStyle}
+            style={styles.buttonStyle}
             onPress={() => setPage("trades")}
           >
-            <Text style={buttonTextStyle}>
+            <Text style={styles.buttonTextStyle}>
               EXPLORE ENGINEERING →
             </Text>
           </TouchableOpacity>
@@ -572,10 +643,10 @@ const deleteTrade = (id, name) => {
 
     {/* ADD BUTTON */}
     <TouchableOpacity
-      style={buttonStyle}
+      style={styles.buttonStyle}
       onPress={openAddForm}
     >
-      <Text style={buttonTextStyle}>
+      <Text style={styles.buttonTextStyle}>
         + ADD NEW BRANCH
       </Text>
     </TouchableOpacity>
@@ -613,10 +684,10 @@ const deleteTrade = (id, name) => {
         />
 
         <TouchableOpacity
-          style={buttonStyle}
+          style={styles.buttonStyle}
           onPress={saveTrade}
         >
-          <Text style={buttonTextStyle}>
+          <Text style={styles.buttonTextStyle}>
             {editingId ? "UPDATE BRANCH" : "SAVE BRANCH"}
           </Text>
         </TouchableOpacity>
@@ -675,20 +746,20 @@ const deleteTrade = (id, name) => {
 
           {/* UPDATE BUTTON */}
           <TouchableOpacity
-            style={buttonStyle}
-            onPress={() => openEditForm(trade)}
-          >
-            <Text style={buttonTextStyle}>
+  style={[styles.buttonStyle, { marginTop: 12 }]}
+  onPress={() => openEditForm(trade)}
+>
+            <Text style={styles.buttonTextStyle}>
               EDIT
             </Text>
           </TouchableOpacity>
 
           {/* DELETE BUTTON */}
           <TouchableOpacity
-            style={buttonStyle}
-            onPress={() => deleteTrade(trade.id, trade.name)}
-          >
-            <Text style={buttonTextStyle}>
+  style={[styles.buttonStyle, { marginTop: 12 }]}
+  onPress={() => deleteTrade(trade.id, trade.name)}
+>
+            <Text style={styles.buttonTextStyle}>
               DELETE
             </Text>
           </TouchableOpacity>
@@ -758,13 +829,13 @@ const deleteTrade = (id, name) => {
           </View>
 
           <TouchableOpacity
-            style={buttonStyle}
+            style={styles.buttonStyle}
             onPress={() => {
               setSelected(null);
               setPage("trades");
             }}
           >
-            <Text style={buttonTextStyle}>
+            <Text style={styles.buttonTextStyle}>
               EXPLORE OTHER TRADES →
             </Text>
           </TouchableOpacity>
@@ -776,6 +847,19 @@ const deleteTrade = (id, name) => {
 
 
 const styles = StyleSheet.create({
+  buttonStyle: {
+    backgroundColor: "#1688E8",
+    padding: 16,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 22,
+  },
+
+  buttonTextStyle: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "800",
+  },
   safe: {
     flex: 1,
     backgroundColor: "#080F20",
@@ -881,24 +965,21 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   tradeCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#111D34",
-    borderWidth: 1,
-    borderColor: "#293A59",
-    borderRadius: 16,
-    padding: 15,
-    marginTop: 12,
-  },
+  backgroundColor: "#111D34",
+  borderWidth: 1,
+  borderColor: "#293A59",
+  borderRadius: 16,
+  padding: 15,
+  marginTop: 12,
+},
   tradeIcon: {
     fontSize: 29,
     width: 55,
     textAlign: "center",
   },
   tradeCopy: {
-    flex: 1,
-    marginLeft: 10,
-  },
+  width: "100%",
+},
   tradeCode: {
     color: "#55C7FF",
     fontSize: 11,
@@ -959,10 +1040,21 @@ const styles = StyleSheet.create({
     marginRight: 9,
     fontSize: 16,
   },
-  bulletText: {
+    bulletText: {
     color: "#D5DEEE",
     flex: 1,
     fontSize: 13,
     lineHeight: 20,
+  },
+
+  input: {
+    backgroundColor: "#111D34",
+    borderWidth: 1,
+    borderColor: "#354A70",
+    borderRadius: 12,
+    padding: 14,
+    color: "#FFFFFF",
+    marginTop: 12,
+    fontSize: 14,
   },
 });
