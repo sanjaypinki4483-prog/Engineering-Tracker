@@ -1,0 +1,49 @@
+
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native generated folders
+/ios
+/android
+
+# Android signing files
+*.jks
+*.keystore
+
+# Certificates and private keys
+*.p8
+*.p12
+*.key
+*.pem
+*.cer
+*.mobileprovision
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.env*.local
+
+# Metro
+.metro-health-check*
+
+# Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# TypeScript
+*.tsbuildinfo
+
+# macOS
+.DS_Store
+
+# Editor
+
+.vscode/
